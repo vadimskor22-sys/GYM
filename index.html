@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0f172a">
+    <title>Силовой Дневник — 4 Недели</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --card-light: #334155;
+            --primary: #f97316;
+            --green: #22c55e;
+            --blue: #38bdf8;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --border: #334155;
+        }
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body {
+            margin: 0;
+            padding: 14px 12px 92px;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+        }
+        .app { width: 100%; max-width: 520px; }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card);
+            padding: 14px 16px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            margin-bottom: 12px;
+        }
+        .header h1 { margin: 0; font-size: 19px; font-weight: 800; }
+        .header .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+        .pm-badge {
+            background: rgba(249, 115, 22, 0.15);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 6px 12px;
+            border-radius: 12px;
+            text-align: right;
+            cursor: pointer;
+        }
+        .pm-badge .val { font-size: 17px; font-weight: 800; display: block; }
+        .pm-badge .lbl { font-size: 10px; text-transform: uppercase; }
+
+        /* Переключатели недель и дней */
+        .tabs-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .days-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+        .tab-btn {
+            background: var(--card);
+            color: var(--muted);
+            border: 1px solid var(--border);
+            padding: 10px 4px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            transition: 0.15s;
+        }
+        .tab-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+        .tab-btn.deload-tab.active {
+            background: var(--green);
+            border-color: var(--green);
+            color: #0f172a;
+        }
+        .day-btn {
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 9px 4px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .day-btn.active {
+            background: var(--blue);
+            color: #0f172a;
+            border-color: var(--blue);
+        }
+
+        .focus-banner {
+            background: var(--card);
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .focus-banner .title { font-size: 15px; font-weight: 700; }
+        .focus-banner .badge-deload {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .ex-card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+        }
+        .ex-card.key-ex { border-left: 4px solid var(--primary); }
+        .ex-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; gap: 8px; }
+        .ex-name { font-size: 15px; font-weight: 700; line-height: 1.3; }
+        .ex-tag { font-size: 10px; background: rgba(56, 189, 248, 0.15); color: var(--blue); padding: 3px 7px; border-radius: 6px; font-weight: 700; white-space: nowrap; }
+        .ex-tag.main { background: rgba(249, 115, 22, 0.15); color: var(--primary); }
+
+        .sets-list { display: flex; flex-direction: column; gap: 8px; }
+        .set-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(15, 23, 42, 0.65);
+            padding: 9px 11px;
+            border-radius: 10px;
+            font-size: 13px;
+            gap: 6px;
+        }
+        .set-row.top-set { background: rgba(249, 115, 22, 0.12); border: 1px solid rgba(249, 115, 22, 0.35); }
+        .set-plan { font-weight: 600; line-height: 1.35; }
+        .set-plan span { color: var(--muted); font-weight: 400; font-size: 11px; display: block; }
+
+        .fact-controls { display: flex; align-items: center; gap: 5px; }
+        .fact-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            border: none;
+            background: var(--card-light);
+            color: var(--text);
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .fact-val {
+            min-width: 28px;
+            text-align: center;
+            font-weight: 800;
+            font-size: 14px;
+            color: var(--green);
+        }
+        .check-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 7px;
+            border: 1.5px solid var(--border);
+            background: transparent;
+            color: transparent;
+            font-size: 15px;
+            cursor: pointer;
+            margin-left: 3px;
+        }
+        .check-btn.done { background: var(--green); border-color: var(--green); color: #0f172a; font-weight: 900; }
+
+        .acc-weight-input {
+            width: 64px;
+            padding: 5px;
+            border-radius: 7px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .btn-finish {
+            width: 100%;
+            padding: 15px;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            color: white;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(30, 41, 59, 0.97);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--border);
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+        .timer-box { display: flex; align-items: center; gap: 8px; }
+        .timer-display { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--blue); min-width: 54px; }
+        .timer-btn { background: var(--card-light); color: var(--text); border: none; padding: 8px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .settings-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 8px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.75); display: flex; justify-content: center; align-items: center; padding: 16px; z-index: 20; }
+        .modal-content { background: var(--card); width: 100%; max-width: 400px; padding: 22px; border-radius: 18px; border: 1px solid var(--border); }
+        .modal input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 16px; margin: 10px 0 16px; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="header">
+        <div>
+            <h1>Силовой цикл 5×/нед</h1>
+            <div class="sub">4 недели · Автопересчёт всех весов</div>
+        </div>
+        <div class="pm-badge" onclick="openSettings()">
+            <span class="lbl">1ПМ Жим</span>
+            <span class="val" id="pm-display">132.5 кг</span>
+        </div>
+    </div>
+
+    <!-- Вкладки недель -->
+    <div class="tabs-row" id="week-tabs">
+        <button class="tab-btn" onclick="selectWeek(1)">Неделя 1</button>
+        <button class="tab-btn" onclick="selectWeek(2)">Неделя 2</button>
+        <button class="tab-btn deload-tab" onclick="selectWeek(3)">Неделя 3 🌿</button>
+        <button class="tab-btn" onclick="selectWeek(4)">Неделя 4 🔥</button>
+    </div>
+
+    <!-- Вкладки 5 тренировок внутри недели -->
+    <div class="days-row" id="day-tabs">
+        <button class="day-btn" onclick="selectDay(1)">Трен. 1</button>
+        <button class="day-btn" onclick="selectDay(2)">Трен. 2</button>
+        <button class="day-btn" onclick="selectDay(3)">Трен. 3</button>
+        <button class="day-btn" onclick="selectDay(4)">Трен. 4</button>
+        <button class="day-btn" onclick="selectDay(5)">Трен. 5</button>
+    </div>
+
+    <div class="focus-banner">
+        <div class="title" id="day-focus">Тяжёлый жим + Квадрицепс</div>
+        <div id="deload-badge" class="badge-deload hidden">Лёгкая / Разгрузка</div>
+    </div>
+
+    <div id="workout-container"></div>
+
+    <button class="btn-finish" onclick="finishWorkout()">✅ Завершить тренировку и пересчитать веса</button>
+</div>
+
+<div class="bottom-bar">
+    <div class="timer-box">
+        <span class="timer-display" id="timer-text">00:00</span>
+        <button class="timer-btn" onclick="startTimer(120)">2 мин</button>
+        <button class="timer-btn" onclick="startTimer(180)">3 мин</button>
+        <button class="timer-btn" onclick="stopTimer()">✕</button>
+    </div>
+    <button class="settings-btn" onclick="openSettings()">⚙️ 1ПМ / Сброс</button>
+</div>
+
+<div id="settings-modal" class="modal hidden">
+    <div class="modal-content">
+        <h3 style="margin-top:0;">⚙️ Настройка максимума в жиме</h3>
+        <p style="font-size: 13px; color: var(--muted); line-height: 1.4;">
+            Жимы пересчитываются в % от 1ПМ. Подсобка растёт автоматически, когда вы доходите до верхней границы повторений (например, 12 из 10–12).
+        </p>
+        <label style="font-size: 12px; color: var(--muted);">Текущий максимум в жиме лёжа (кг):</label>
+        <input type="number" step="2.5" id="pm-input" value="132.5">
+        <div style="display: flex; gap: 10px;">
+            <button class="timer-btn" style="flex: 1; background: var(--primary); color: white; padding: 12px;" onclick="savePm()">Сохранить</button>
+            <button class="timer-btn" style="flex: 1; padding: 12px;" onclick="closeSettings()">Отмена</button>
+        </div>
+        <button class="timer-btn" style="width: 100%; margin-top: 12px; color: #f87171;" onclick="resetProgress()">Сбросить прогресс к Неделе 1 Дню 1</button>
+    </div>
+</div>
+<script>
+    function round25(val) {
+        return Math.round(val / 2.5) * 2.5;
+    }
+
+    // Шаблон 5 тренировок в неделю (по 45-60 мин)
+    // Коэффициенты недель: Нед 1 = базовый (1.0), Нед 2 = плотный (1.025), Нед 3 = РАЗГРУЗКА (0.85), Нед 4 = ПИК (1.05)
+    const WEEK_CONFIG = {
+        1: { mult: 1.00, isDeload: false, label: "Базовая неделя" },
+        2: { mult: 1.025, isDeload: false, label: "Силовой разгон" },
+        3: { mult: 0.85, isDeload: true, label: "Разгрузочная (лёгкая)" },
+        4: { mult: 1.05, isDeload: false, label: "Пиковая неделя" }
+    };
+
+    const DAYS_TEMPLATE = [
+        {
+            day: 1, focus: "Тяжёлый жим + Квадрицепс",
+            exercises: [
+                {
+                    id: "bench_heavy", name: "Жим лёжа (основной)", isKey: true,
+                    sets: [
+                        { pct: 0.45, reps: 5, count: 1, type: "разм." },
+                        { pct: 0.60, reps: 5, count: 1, type: "разм." },
+                        { pct: 0.72, reps: 4, count: 1, type: "подв." },
+                        { pct: 0.83, reps: 3, count: 2, type: "раб." },
+                        { pct: 0.905, reps: 3, count: 3, type: "ТОП", isTop: true }
+                    ]
+                },
+                { id: "leg_ext", name: "Разгибание бедра в тренажёре", minR: 10, maxR: 12, setsCount: 4, defaultW: 60, step: 5 },
+                { id: "leg_press", name: "Жим ногами в тренажёре", minR: 8, maxR: 10, setsCount: 4, defaultW: 160, step: 10 },
+                { id: "hyper", name: "Гиперэкстензия с весом", minR: 10, maxR: 15, setsCount: 3, defaultW: 10, step: 2.5 }
+            ]
+        },
+        {
+            day: 2, focus: "Спина + Задняя дельта",
+            exercises: [
+                { id: "lat_pull", name: "Тяга верхнего блока за голову / к груди", minR: 8, maxR: 10, setsCount: 4, defaultW: 65, step: 5 },
+                { id: "row_horiz", name: "Тяга горизонтального блока", minR: 8, maxR: 10, setsCount: 4, defaultW: 70, step: 5 },
+                { id: "barbell_row", name: "Тяга штанги к поясу в наклоне", minR: 8, maxR: 10, setsCount: 4, defaultW: 70, step: 2.5 },
+                { id: "rear_delt", name: "Разведение гантелей в наклоне", minR: 10, maxR: 15, setsCount: 3, defaultW: 12, step: 2 }
+            ]
+        },
+        {
+            day: 3, focus: "Жим пирамида + Трицепс",
+            exercises: [
+                {
+                    id: "bench_pyr", name: "Жим лёжа (пирамида)", isKey: true,
+                    sets: [
+                        { pct: 0.45, reps: 5, count: 1, type: "разм." },
+                        { pct: 0.60, reps: 5, count: 1, type: "разм." },
+                        { pct: 0.75, reps: 4, count: 1, type: "подв." },
+                        { pct: 0.85, reps: 3, count: 2, type: "раб." },
+                        { pct: 0.925, reps: 2, count: 2, type: "ТОП", isTop: true },
+                        { pct: 0.80, reps: 6, count: 1, type: "добив." }
+                    ]
+                },
+                {
+                    id: "board_press", name: "Дожимы лёжа (с бруска 5–7 см)", isKey: false,
+                    sets: [
+                        { pct: 0.96, reps: 2, count: 4, type: "раб." }
+                    ]
+                },
+                { id: "french_press", name: "Французский жим / Блок на трицепс", minR: 8, maxR: 12, setsCount: 4, defaultW: 35, step: 2.5 },
+                { id: "db_fly", name: "Разведение гантелей лёжа", minR: 10, maxR: 12, setsCount: 3, defaultW: 18, step: 2 }
+            ]
+        },
+        {
+            day: 4, focus: "Бицепс бедра + Плечи + Руки",
+            exercises: [
+                { id: "leg_curl", name: "Сгибание ног лёжа", minR: 10, maxR: 12, setsCount: 4, defaultW: 45, step: 5 },
+                { id: "db_ohp", name: "Жим гантелей сидя (плечи)", minR: 8, maxR: 10, setsCount: 4, defaultW: 22, step: 2 },
+                { id: "bb_curl", name: "Подъём штанги на бицепс", minR: 8, maxR: 10, setsCount: 4, defaultW: 40, step: 2.5 },
+                { id: "hammer", name: "Молотки с гантелями", minR: 10, maxR: 12, setsCount: 3, defaultW: 16, step: 2 }
+            ]
+        },
+        {
+            day: 5, focus: "Объёмный жим + Верх груди",
+            exercises: [
+                {
+                    id: "bench_vol", name: "Жим лёжа (скоростной / объёмный)", isKey: true,
+                    sets: [
+                        { pct: 0.45, reps: 5, count: 1, type: "разм." },
+                        { pct: 0.65, reps: 5, count: 1, type: "подв." },
+                        { pct: 0.755, reps: 10, count: 3, type: "ТОП", isTop: true }
+                    ]
+                },
+                { id: "incline_db", name: "Жим гантелей на наклонной скамье", minR: 8, maxR: 10, setsCount: 4, defaultW: 32, step: 2 },
+                {
+                    id: "close_grip", name: "Жим лёжа узким хватом", isKey: false,
+                    sets: [
+                        { pct: 0.72, reps: 6, count: 3, type: "раб." }
+                    ]
+                },
+                { id: "seal_row", name: "Тяга штанги лёжа на скамье", minR: 10, maxR: 12, setsCount: 3, defaultW: 50, step: 2.5 }
+            ]
+        }
+    ];
+    let state = JSON.parse(localStorage.getItem('gym_tracker_4w')) || {
+        pm: 132.5,
+        week: 1,
+        day: 1,
+        accWeights: {}, // персональные веса подсобки по id упражнения
+        logs: {}
+    };
+
+    function saveState() {
+        localStorage.setItem('gym_tracker_4w', JSON.stringify(state));
+    }
+
+    function selectWeek(w) {
+        state.week = w;
+        saveState();
+        renderWorkout();
+    }
+
+    function selectDay(d) {
+        state.day = d;
+        saveState();
+        renderWorkout();
+    }
+
+    function renderWorkout() {
+        document.getElementById('pm-display').innerText = state.pm + ' кг';
+
+        // Подсветка вкладок недель и дней
+        document.querySelectorAll('#week-tabs .tab-btn').forEach((btn, idx) => {
+            btn.classList.toggle('active', idx + 1 === state.week);
+        });
+        document.querySelectorAll('#day-tabs .day-btn').forEach((btn, idx) => {
+            btn.classList.toggle('active', idx + 1 === state.day);
+        });
+
+        const wConf = WEEK_CONFIG[state.week];
+        const dayObj = DAYS_TEMPLATE[state.day - 1];
+
+        document.getElementById('day-focus').innerText = dayObj.focus;
+        const deloadBadge = document.getElementById('deload-badge');
+        if (wConf.isDeload) deloadBadge.classList.remove('hidden');
+        else deloadBadge.classList.add('hidden');
+
+        const container = document.getElementById('workout-container');
+        container.innerHTML = '';
+
+        dayObj.exercises.forEach((ex, exIdx) => {
+            const card = document.createElement('div');
+            card.className = 'ex-card' + (ex.isKey ? ' key-ex' : '');
+
+            let html = `
+                <div class="ex-header">
+                    <div class="ex-name">${exIdx + 1}. ${ex.name}</div>
+                    <span class="ex-tag ${ex.isKey ? 'main' : ''}">${ex.sets ? 'От 1ПМ' : 'Двойная прогр.'}</span>
+                </div>
+                <div class="sets-list">
+            `;
+
+            if (ex.sets) {
+                ex.sets.forEach((s, sIdx) => {
+                    // Учитываем коэффициент недели (на 3-й неделе веса легче на 15%)
+                    const weight = round25(state.pm * s.pct * wConf.mult);
+                    const logKey = `w${state.week}_d${state.day}_e${exIdx}_s${sIdx}`;
+                    const savedLog = state.logs[logKey] || { factReps: s.reps, done: false };
+
+                    html += `
+                        <div class="set-row ${s.isTop && !wConf.isDeload ? 'top-set' : ''}">
+                            <div class="set-plan">
+                                ${weight} кг × ${s.reps} раз ${s.count > 1 ? `(${s.count} подх.)` : ''}
+                                <span>[${wConf.isDeload ? 'разгрузка' : s.type}]</span>
+                            </div>
+                            <div class="fact-controls">
+                                ${s.isTop && !wConf.isDeload ? `
+                                    <button class="fact-btn" onclick="adjReps('${logKey}', -1, ${s.reps})">−</button>
+                                    <span class="fact-val" id="val_${logKey}">${savedLog.factReps}</span>
+                                    <button class="fact-btn" onclick="adjReps('${logKey}', 1, ${s.reps})">+</button>
+                                ` : ''}
+                                <button class="check-btn ${savedLog.done ? 'done' : ''}" id="chk_${logKey}" onclick="toggleDone('${logKey}', ${s.reps})">✓</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                // Подсобка с авто-прогрессией повторений и веса
+                const baseW = state.accWeights[ex.id] !== undefined ? state.accWeights[ex.id] : ex.defaultW;
+                const displayW = wConf.isDeload ? round25(baseW * 0.8) : baseW;
+                const logKey = `w${state.week}_d${state.day}_e${exIdx}_acc`;
+                const savedLog = state.logs[logKey] || { factReps: ex.minR, done: false };
+
+                html += `
+                    <div class="set-row">
+                        <div class="set-plan">
+                            ${ex.setsCount} подх. × ${ex.minR}–${ex.maxR} раз
+                            <span>Цель: дойти до ${ex.maxR} повт.</span>
+                        </div>
+                        <div class="fact-controls">
+                            <input type="number" step="0.5" class="acc-weight-input" value="${displayW}" onchange="updateAccWeight('${ex.id}', this.value)" title="Вес (кг)">
+                            <button class="fact-btn" onclick="adjReps('${logKey}', -1, ${ex.minR})">−</button>
+                            <span class="fact-val" id="val_${logKey}">${savedLog.factReps}</span>
+                            <button class="fact-btn" onclick="adjReps('${logKey}', 1, ${ex.minR})">+</button>
+                            <button class="check-btn ${savedLog.done ? 'done' : ''}" id="chk_${logKey}" onclick="toggleDone('${logKey}', ${ex.minR})">✓</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            html += `</div>`;
+            card.innerHTML = html;
+            container.appendChild(card);
+        });
+    }
+
+    function adjReps(key, delta, planReps) {
+        if (!state.logs[key]) state.logs[key] = { factReps: planReps, done: false };
+        state.logs[key].factReps = Math.max(0, state.logs[key].factReps + delta);
+        document.getElementById(`val_${key}`).innerText = state.logs[key].factReps;
+        saveState();
+    }
+
+    function toggleDone(key, planReps) {
+        if (!state.logs[key]) state.logs[key] = { factReps: planReps, done: false };
+        state.logs[key].done = !state.logs[key].done;
+        const btn = document.getElementById(`chk_${key}`);
+        if (state.logs[key].done) btn.classList.add('done');
+        else btn.classList.remove('done');
+        saveState();
+    }
+
+    function updateAccWeight(exId, val) {
+        const num = parseFloat(val);
+        if (!isNaN(num) && num >= 0 && !WEEK_CONFIG[state.week].isDeload) {
+            state.accWeights[exId] = num;
+            saveState();
+        }
+    }
+
+    function finishWorkout() {
+        const wConf = WEEK_CONFIG[state.week];
+        const dayObj = DAYS_TEMPLATE[state.day - 1];
+        let report = [];
+
+        if (!wConf.isDeload) {
+            dayObj.exercises.forEach((ex, exIdx) => {
+                // 1. Пересчёт 1ПМ для жима
+                if (ex.sets) {
+                    ex.sets.forEach((s, sIdx) => {
+                        if (!s.isTop) return;
+                        const logKey = `w${state.week}_d${state.day}_e${exIdx}_s${sIdx}`;
+                        const saved = state.logs[logKey];
+                        if (saved) {
+                            const diff = saved.factReps - s.reps;
+                            if (diff >= 2) {
+                                state.pm += 5;
+                                report.push(`🔥 ${ex.name}: +5 кг к максимуму (новый 1ПМ: ${state.pm} кг)`);
+                            } else if (diff === 1) {
+                                state.pm += 2.5;
+                                report.push(`💪 ${ex.name}: +2.5 кг к максимуму (новый 1ПМ: ${state.pm} кг)`);
+                            } else if (diff <= -2) {
+                                state.pm = Math.max(60, state.pm - 2.5);
+                                report.push(`⚠️ ${ex.name}: -2.5 кг для восстановления (новый 1ПМ: ${state.pm} кг)`);
+                            }
+                        }
+                    });
+                } else {
+                    // 2. Авто-прибавка веса для подсобки при достижении верхней границы повторений
+                    const logKey = `w${state.week}_d${state.day}_e${exIdx}_acc`;
+                    const saved = state.logs[logKey];
+                    if (saved && saved.factReps >= ex.maxR) {
+                        const curW = state.accWeights[ex.id] !== undefined ? state.accWeights[ex.id] : ex.defaultW;
+                        const nextW = curW + ex.step;
+                        state.accWeights[ex.id] = nextW;
+                        report.push(`📈 ${ex.name}: выполнено ${saved.factReps} раз! Вес на след. неделю поднят до ${nextW} кг`);
+                    }
+                }
+            });
+        } else {
+            report.push("🌿 Разгрузочная тренировка завершена! Организм восстанавливается перед пиком.");
+        }
+
+        // Переход к следующей тренировке / неделе
+        if (state.day < 5) {
+            state.day += 1;
+        } else {
+            state.day = 1;
+            state.week = state.week < 4 ? state.week + 1 : 1;
+        }
+
+        saveState();
+        alert(report.length ? "✅ Тренировка завершена!\n\n" + report.join("\n") : "✅ Тренировка завершена! Веса сохранены.");
+        renderWorkout();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    let timerInterval = null;
+    function startTimer(sec) {
+        clearInterval(timerInterval);
+        let left = sec;
+        updateTimerText(left);
+        timerInterval = setInterval(() => {
+            left--;
+            updateTimerText(left);
+            if (left <= 0) {
+                clearInterval(timerInterval);
+                document.getElementById('timer-text').innerText = "ГОТОВ!";
+                if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+            }
+        }, 1000);
+    }
+
+    function stopTimer() {
+        clearInterval(timerInterval);
+        document.getElementById('timer-text').innerText = "00:00";
+    }
+
+    function updateTimerText(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        document.getElementById('timer-text').innerText = `${m}:${s}`;
+    }
+
+    function openSettings() {
+        document.getElementById('pm-input').value = state.pm;
+        document.getElementById('settings-modal').classList.remove('hidden');
+    }
+
+    function closeSettings() {
+        document.getElementById('settings-modal').classList.add('hidden');
+    }
+
+    function savePm() {
+        const val = parseFloat(document.getElementById('pm-input').value);
+        if (val && val >= 40) {
+            state.pm = round25(val);
+            saveState();
+            renderWorkout();
+            closeSettings();
+        }
+    }
+
+    function resetProgress() {
+        if (confirm("Сбросить прогресс и вернуться к Неделе 1 Дню 1?")) {
+            state.week = 1;
+            state.day = 1;
+            state.logs = {};
+            saveState();
+            renderWorkout();
+            closeSettings();
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', renderWorkout);
+</script>
+</body>
+</html>
